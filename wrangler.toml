@@ -1,0 +1,16 @@
+name = "astro-turbo-ai-agent"
+main = "functions/index.js"
+compatibility_date = "2025-11-05"
+
+[site]
+bucket = "./public"
+
+[vars]
+FREE_ASTROLOGY_API_KEY = "kGmsENvewQ3WfedW77D9R2m6pmvrErVP8V0Q4ziJ"
+LLM_MODEL_API_KEY = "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"
+LLM_MODEL = "minimax/minimax-m2:free"
+
+[[kv_namespaces]]
+binding = "ASTRO_MEMORY"
+id = "2f21e27a4a024154b31abd4e9f60f390"
+preview_id = "9ebaf039298a4a45b1e0dae52f23b940"

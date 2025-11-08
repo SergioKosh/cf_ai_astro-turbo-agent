@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Astro Turbo AI Chat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, sans-serif;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-width: 650px;
+            width: 100%;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            scroll-behavior: smooth;
+        }
+
+            #chat::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            #chat::-webkit-scrollbar-thumb {
+                background: #c1c1c1;
+                border-radius: 10px;
+            }
+
+                #chat::-webkit-scrollbar-thumb:hover {
+                    background: #a1a1a1;
+                }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            background-color: #0d6efd;
+            color: white;
+            text-align: right;
+            margin-left: 50px;
+        }
+        .ai {
+            background-color: #e9ecef;
+            color: black;
+            text-align: left;
+            margin-right: 50px;
+            white-space: pre-wrap; 
+            word-wrap: break-word; 
+            overflow-wrap: break-word; 
+            max-width: 100%; 
+        }
+
+        .loading {
+            font-style: italic;
+            color: #6c757d;
+        }
+
+        .zodiac {
+            font-size: 1.4em;
+            margin-bottom: 8px;
+        }
+
+        .input-area {
+            border-top: 1px solid #dee2e6;
+            padding: 15px;
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="bg-primary text-white text-center py-3">
+            <h3>Astro AI Chat</h3>
+            <small>Enter your name and birth details to get a natal chart reading</small>
+        </div>
+
+        <div id="chat"></div>
+
+        <div class="input-area">
+            <div class="input-group">
+                <input id="input"
+                       type="text"
+                       class="form-control"
+                       placeholder="E.g., John, 1990-05-15, 14:30, lat: 40.7128, lon: -74.0060"
+                       onkeypress="if(event.key==='Enter') sendMessage()" />
+                <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chat = document.getElementById('chat');
+
+        function addMessage(text, type, isHTML = false) {
+            const div = document.createElement('div');
+            div.className = 'message ' + type;
+            if (isHTML) {
+                div.innerHTML = text;
+            } else {
+                div.innerHTML = `<strong>${type === 'ai' ? 'Astro AI' : 'You'}:</strong> ${text.replace(/\n/g, '<br>')}`;
+            }
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function addLoading() {
+            const div = document.createElement('div');
+            div.className = 'message ai loading';
+            div.id = 'loading';
+            div.textContent = '🔮 Analyzing your natal chart...';
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function removeLoading() {
+            const loading = document.getElementById('loading');
+            if (loading) loading.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('input');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            input.value = '';
+            addLoading();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        user: text.split(',')[0].trim() || 'anonymous'
+                    })
+                });
+
+                const data = await response.json();
+                removeLoading();
+
+                if (data.error) {
+                    let errorMsg = '❌ ' + data.error;
+                    if (data.details) errorMsg += '<br><small>' + data.details + '</small>';
+                    addMessage(errorMsg, 'ai', true);
+                } else {
+                    let msg = '';
+
+                    // Handle both response formats
+                    const responseText = data.reply || data.response;
+                    const zodiacSign = data.zodiacSign;
+
+                    if (zodiacSign) msg += `<div class="zodiac">♈ ${zodiacSign}</div>`;
+                    if (responseText) msg += responseText.replace(/\n/g, '<br>');
+
+                    // Add memory note if present
+                    if (data.note) msg += `<br><small><i>${data.note}</i></small>`;
+
+                    addMessage(msg, 'ai', true);
+                }
+            } catch (err) {
+                removeLoading();
+                addMessage('❌ Error: ' + err.message, 'ai');
+            }
+        }
+    </script>
+</body>
+</html>
