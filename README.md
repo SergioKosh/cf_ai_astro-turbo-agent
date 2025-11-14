@@ -62,4 +62,7 @@ LLM_MODEL = "minimax/minimax-m2:free"
 FREE_ASTROLOGY_API_KEY = kGmsENvewQ3WfedW77D9R2m6pmvrErVP8V0Q4ziJ
 LLM_MODEL_API_KEY =  visit https://openrouter.ai/settings/keys and choose the model 
 
-
+# Features which might be developed it the future:
+- Personalized Predictions (Monthly transits, Love/career predictions and etc)
+- Smart Follow-Up Questions (if data incomplete ask, if question unclear - clarify ask)
+- Return PDF Exports
